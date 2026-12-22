@@ -1,0 +1,12 @@
+# Your own data: settings, DLC lists, search reports and backups
+settings.ini
+games/
+
+# Files you download yourself (see modules/README.txt and payloads/README.txt)
+modules/*/
+*.zip
+payloads/*.elf
+
+# Python
+__pycache__/
+*.py[cod]
