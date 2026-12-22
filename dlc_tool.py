@@ -8,14 +8,14 @@
 # It is distributed WITHOUT ANY WARRANTY; see the LICENSE file for details.
 """PS5 DLC Tool: sets up dlc_emu for PS5 games through ShadowMountPlus, over FTP.
 
-Double-click "DLC Tool.bat" for a menu, or run one of these:
+Run ./\"DLC Tool.sh\" for a menu, or run one of these:
 
-  python dlc_tool.py list                  PS5 games, and which have the DLC unlock
-  python dlc_tool.py setup GAME            find the game's DLC and unlock it (asks first)
-  python dlc_tool.py add GAME ID [ID ...]  add DLC by hand: an ID or a PS Store link
-  python dlc_tool.py remove GAME           take the DLC unlock off again (asks first)
-  python dlc_tool.py settings              change the PS5's address or FTP port
-  python dlc_tool.py start-ftp             start ftpsrv on the PS5 (needs payloads/ftpsrv-ps5.elf)
+  python3 dlc_tool.py list                  PS5 games, and which have the DLC unlock
+  python3 dlc_tool.py setup GAME            find the game's DLC and unlock it (asks first)
+  python3 dlc_tool.py add GAME ID [ID ...]  add DLC by hand: an ID or a PS Store link
+  python3 dlc_tool.py remove GAME           take the DLC unlock off again (asks first)
+  python3 dlc_tool.py settings              change the PS5's address or FTP port
+  python3 dlc_tool.py start-ftp             start ftpsrv on the PS5 (needs payloads/ftpsrv-ps5.elf)
 
 GAME is a title ID (PPSA01234) or words from the game's name.
 
@@ -222,7 +222,7 @@ def change_settings(ps5=None, port=None):
             saved['ftp_port'] = port
     else:
         if not INTERACTIVE:
-            raise Stop('Use:  python dlc_tool.py settings --ps5 <address> [--port <FTP port>]')
+            raise Stop('Use:  python3 dlc_tool.py settings --ps5 <address> [--port <FTP port>]')
         address = ask_address(saved.get('ps5_ip'))
         port = ask_port(saved.get('ftp_port') or DEFAULT_FTP_PORT) if address else None
         if not port:
@@ -230,7 +230,7 @@ def change_settings(ps5=None, port=None):
             return 1
         saved.update(ps5_ip=address, ftp_port=port)
     if not saved.get('ps5_ip'):
-        raise Stop("Set the PS5's address too:  python dlc_tool.py settings --ps5 <address>")
+        raise Stop("Set the PS5's address too:  python3 dlc_tool.py settings --ps5 <address>")
     save_settings(saved)
     say(f"Saved: PS5 at {saved['ps5_ip']}, FTP port {saved.get('ftp_port') or DEFAULT_FTP_PORT}"
         f'  ({SETTINGS_FILE})')
@@ -259,15 +259,15 @@ def apply_settings(ps5=None, port=None):
             raise Stop(f"{SETTINGS_FILE}: ps5_ip = {saved['ps5_ip']} isn't an address.")
         return saved['ps5_ip']
     if not INTERACTIVE:
-        raise Stop("The PS5's address isn't set yet. Double-click DLC Tool.bat, or run:\n"
-                   "  python dlc_tool.py settings --ps5 <the PS5's IP address>")
+        raise Stop("The PS5's address isn't set yet. Run ./\"DLC Tool.sh\", or run:\n"
+                   "  python3 dlc_tool.py settings --ps5 <the PS5's IP address>")
     say('First, the tool needs to know where your PS5 is on your network.')
     address = ask_address()
     if not address:
         raise Stop('No address given, so nothing was done.')
     saved['ps5_ip'] = address
     save_settings(saved)
-    say('Saved. You can change it any time: S in the menu, or "python dlc_tool.py settings".')
+    say('Saved. You can change it any time: S in the menu, or "python3 dlc_tool.py settings".')
     return address
 
 
@@ -405,11 +405,11 @@ def session(ip, raw=True):
         say(f"Can't reach the PS5's FTP server ({ip}, port {FTP_PORT}): {e}")
         if not FTPSRV_ELF.is_file():
             raise Stop('Start an FTP server on the PS5 (ftpsrv is the one this tool is tested with), '
-                       'and check the address and port: S in the menu, or "python dlc_tool.py settings".'
+                       'and check the address and port: S in the menu, or "python3 dlc_tool.py settings".'
                        ) from None
         if not (ask('Start the FTP server on the PS5 now?') and start_ftp(ip)):
-            raise Stop('Start it with "python dlc_tool.py start-ftp" once the PS5 is jailbroken, '
-                       'and check the address and port: S in the menu, or "python dlc_tool.py settings".'
+            raise Stop('Start it with "python3 dlc_tool.py start-ftp" once the PS5 is jailbroken, '
+                       'and check the address and port: S in the menu, or "python3 dlc_tool.py settings".'
                        ) from None
         try:
             ps5 = PS5(ip, raw)
@@ -609,7 +609,7 @@ def lookup_game(ps5, query):
         if len(narrower) == 1:
             hits = narrower
     if not hits:
-        raise Stop(f'No game on the PS5 matches "{query}". "python dlc_tool.py list --all" shows them all.')
+        raise Stop(f'No game on the PS5 matches "{query}". "python3 dlc_tool.py list --all" shows them all.')
     if len(hits) > 1:
         raise Stop(f'More than one game matches "{query}": '
                    + '; '.join(f'{g.name} ({g.title_id})' for g in hits) + '. Use the title ID instead.')
@@ -812,7 +812,7 @@ def write_ini(path, game, entries):
     text = (f'# dlc_emu.ini for {game.name} ({game.title_id})\n'
             f'# Made by dlc_tool.py on {time.strftime("%Y-%m-%d")}.\n'
             '# Each [PSAL] block marks one DLC as owned. Delete a block to drop that DLC,\n'
-            f'# or add more with:  python dlc_tool.py add {game.title_id} <DLC ID>\n')
+            f'# or add more with:  python3 dlc_tool.py add {game.title_id} <DLC ID>\n')
     text += ''.join(f'\n# {note}\n[PSAL]\ncontent_id={cid}\n' for cid, note in entries)
     with path.open('w', encoding='utf-8', newline='\n') as f:     # Path.write_text(newline=) is 3.10+
         f.write(text)
@@ -830,7 +830,7 @@ def append_entries(path, entries):
 def nothing_found(game):
     return (f"No DLC IDs turned up in {game.name}'s program files. Some games keep them in their data instead.\n"
             "Look its add-ons up on the PS Store in a browser: each add-on page's address ends with its ID.\n"
-            f'Add them with:  python dlc_tool.py add {game.title_id} <ID or store link>   (menu option 2)\n'
+            f'Add them with:  python3 dlc_tool.py add {game.title_id} <ID or store link>   (menu option 2)\n'
             'and then set it up again.')
 
 
@@ -927,7 +927,7 @@ def show_list(game):
         say('There is no DLC list for this game yet; "Set up" makes one.')
         return
     summarize(path, limit=60)
-    say('You can edit that file in Notepad. Afterwards, run "Set up" again to send it to the PS5.')
+    say('You can edit that file in any text editor. Afterwards, run "Set up" again to send it to the PS5.')
 
 
 # ---------------------------------------------------------------- installing and removing
@@ -1354,7 +1354,7 @@ def main(argv=None):
             print_games(games, statuses, args.all)
             return 0
         if not args.game:
-            raise Stop(f'Which game? For example:  python dlc_tool.py {args.command} PPSA01234')
+            raise Stop(f'Which game? For example:  python3 dlc_tool.py {args.command} PPSA01234')
         query = args.game if args.command == 'add' else ' '.join([args.game] + args.ids)
         with session(args.ps5) as ps5:
             game = lookup_game(ps5, query)
@@ -1365,7 +1365,7 @@ def main(argv=None):
             if not args.ids:
                 raise Stop('Put the DLC ID(s) or PS Store link(s) after the game.')
             if add_ids(args.ps5, game, args.ids):
-                say(f'Send the new list to the PS5 with:  python dlc_tool.py setup {game.title_id}')
+                say(f'Send the new list to the PS5 with:  python3 dlc_tool.py setup {game.title_id}')
         elif args.command == 'remove':
             remove(args.ps5, game, args.yes)
         return 0
